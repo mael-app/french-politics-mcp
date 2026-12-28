@@ -1,12 +1,12 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { registerPrompts } from "./prompts.js";
 import { registerResources } from "./resources.js";
 import { registerTools } from "./tools.js";
 
 /**
- * Builds a server instance. A fresh one is required per request since MCP SDK
- * 1.26: sharing an `McpServer` across concurrent requests can leak one client's
- * response to another.
+ * Builds a server instance. This is the factory `createMcpHandler` calls for every
+ * request: sharing an `McpServer` across concurrent requests can leak one client's
+ * response to another, so the handler rejects an instance that is already serving.
  */
 export function createServer(db: D1Database): McpServer {
   const server = new McpServer(
