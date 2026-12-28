@@ -18,14 +18,15 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
 
-    # `agents` pins @modelcontextprotocol/sdk to an exact version, so bumping the
-    # SDK on its own installs two incompatible copies and breaks the typecheck.
+    # `agents` pins @modelcontextprotocol/sdk and @modelcontextprotocol/server to
+    # exact versions, so bumping either on its own installs two incompatible copies.
     # Dependabot has no way to express "only propose this if it resolves", and a
-    # group still opens a pull request when a single member has an update. The SDK
-    # is therefore excluded and bumped by hand together with `agents`. Drop this
-    # entry once `agents` accepts a range rather than a pinned version.
+    # group still opens a pull request when a single member has an update. Both are
+    # therefore excluded and bumped by hand together with `agents`. Drop these
+    # entries once `agents` accepts a range rather than a pinned version.
     ignore:
       - dependency-name: "@modelcontextprotocol/sdk"
+      - dependency-name: "@modelcontextprotocol/server"
 
     groups:
       # Kept as its own group so that the day the ignore above is lifted, the two
