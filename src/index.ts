@@ -1,4 +1,4 @@
-import { createMcpHandler } from "agents/mcp";
+import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./server/createServer.js";
 
 /**
@@ -29,7 +29,6 @@ export default {
       );
     }
 
-    // Fresh instance per request, see createServer().
-    return createMcpHandler(createServer(env.DB))(request, env, ctx);
+    return createMcpHandler(() => createServer(env.DB))(request, env, ctx);
   },
 };

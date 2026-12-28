@@ -17,7 +17,8 @@ inferring a stance, and quotes are byte-identical to the source document.
 Cloudflare Workers, TypeScript, D1 (SQLite) with FTS5. Stateless: no Durable Object,
 Streamable HTTP on `/mcp` only. The Worker bundles no data; the corpus lives in D1.
 
-A fresh `McpServer` instance is created per request (required since SDK 1.26).
+MCP SDK v2. `createMcpHandler` from `agents/mcp/server` calls `createServer` for every
+request and serves both 2025 clients and stateless 2026-07-28 clients.
 
 ## Layout
 

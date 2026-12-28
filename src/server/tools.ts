@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { PARTIES, PARTY_LIST, resolveParty } from "../domain/parties.js";
 import { TOPIC_LIST, TOPICS, resolveTopic } from "../domain/topics.js";
@@ -58,12 +58,12 @@ export function registerTools(server: McpServer, db: D1Database): void {
         "C'est le point d'entrée par défaut : toute affirmation sur une position de parti doit " +
         "s'appuyer sur un passage renvoyé ici. Une liste vide signifie que le corpus ne " +
         "documente pas le sujet — il faut alors le dire, et non inférer une position.",
-      inputSchema: {
+      inputSchema: z.object({
         query: z.string().min(2).describe("Requête en français, par exemple « âge de départ à la retraite »"),
         party: z.string().optional().describe(`Restreindre à un parti (${PARTY_IDS_HINT})`),
         topic: z.string().optional().describe(`Restreindre à un thème (${TOPIC_IDS_HINT})`),
         limit: z.number().int().min(1).max(25).optional().describe("Nombre de passages, 10 par défaut"),
-      },
+      }),
     },
     async ({ query, party, topic, limit }) => {
       const partyId = party ? resolveParty(party) : undefined;
@@ -97,7 +97,7 @@ export function registerTools(server: McpServer, db: D1Database): void {
         "Renvoie le texte exact d'un passage identifié par son chunkId, avec les passages qui " +
         "l'entourent dans le document. À utiliser pour vérifier qu'un extrait n'est pas sorti " +
         "de son contexte avant de le citer.",
-      inputSchema: {
+      inputSchema: z.object({
         chunkId: z.string().describe("Identifiant renvoyé par search_documents ou compare_parties"),
         contextRadius: z
           .number()
@@ -106,7 +106,7 @@ export function registerTools(server: McpServer, db: D1Database): void {
           .max(3)
           .optional()
           .describe("Nombre de passages voisins de chaque côté, 1 par défaut"),
-      },
+      }),
     },
     async ({ chunkId, contextRadius }) => {
       const found = await getPassage(db, chunkId, contextRadius ?? 1);
@@ -140,7 +140,7 @@ export function registerTools(server: McpServer, db: D1Database): void {
         "niveau de preuve. Le serveur ne rédige aucune synthèse et ne juge pas le fond : il " +
         "fournit les citations, la comparaison est à faire à partir d'elles. Un parti au niveau " +
         "`not_found` n'a pas de position documentée dans le corpus — ne rien lui prêter.",
-      inputSchema: {
+      inputSchema: z.object({
         topic: z.string().describe(`Thème à comparer (${TOPIC_IDS_HINT})`),
         parties: z.array(z.string()).optional().describe("Partis à comparer, les cinq par défaut"),
         passagesPerParty: z
@@ -150,7 +150,7 @@ export function registerTools(server: McpServer, db: D1Database): void {
           .max(5)
           .optional()
           .describe("Passages par parti, 2 par défaut"),
-      },
+      }),
     },
     async ({ topic, parties, passagesPerParty }) => {
       const topicId = resolveTopic(topic);
@@ -234,7 +234,7 @@ export function registerTools(server: McpServer, db: D1Database): void {
         "Les cinq partis couverts par le corpus, avec leur candidat de 2022, le nombre de " +
         "passages disponibles et les thèmes qu'ils abordent. À consulter avant toute " +
         "comparaison, pour savoir ce que le corpus contient réellement.",
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () => {
       const [meta, stats] = await Promise.all([getCorpusMeta(db), getPartyStats(db)]);
@@ -263,9 +263,9 @@ export function registerTools(server: McpServer, db: D1Database): void {
         "Les documents primaires qui composent le corpus, avec leur URL, leur nature et leur " +
         "empreinte SHA-256. À utiliser pour indiquer précisément d'où vient une citation, ou " +
         "pour vérifier l'étendue exacte de ce que le corpus couvre.",
-      inputSchema: {
+      inputSchema: z.object({
         party: z.string().optional().describe(`Restreindre à un parti (${PARTY_IDS_HINT})`),
-      },
+      }),
     },
     async ({ party }) => {
       const partyId = party ? resolveParty(party) : undefined;

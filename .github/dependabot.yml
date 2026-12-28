@@ -18,19 +18,9 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
 
-    # `agents` pins @modelcontextprotocol/sdk and @modelcontextprotocol/server to
-    # exact versions, so bumping either on its own installs two incompatible copies.
-    # Dependabot has no way to express "only propose this if it resolves", and a
-    # group still opens a pull request when a single member has an update. Both are
-    # therefore excluded and bumped by hand together with `agents`. Drop these
-    # entries once `agents` accepts a range rather than a pinned version.
-    ignore:
-      - dependency-name: "@modelcontextprotocol/sdk"
-      - dependency-name: "@modelcontextprotocol/server"
-
     groups:
-      # Kept as its own group so that the day the ignore above is lifted, the two
-      # coupled packages travel in the same pull request instead of separate ones.
+      # `agents` declares the MCP packages as peers, so they are bumped and tested in
+      # the same pull request.
       mcp-runtime:
         patterns:
           - agents

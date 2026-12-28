@@ -87,19 +87,12 @@ sole maintainer would have to approve every weekly bump by hand.
 
 ## The agents / MCP SDK coupling
 
-`agents` pins `@modelcontextprotocol/sdk` to an exact version. Bumping the SDK alone
-installs two copies, and the `McpServer` type from one is not assignable to the handler
-expecting the other, so the typecheck fails.
+The server uses the MCP SDK v2 (`@modelcontextprotocol/server`), which `agents` declares
+as a peer with a version range. The two are grouped in `mcp-runtime` so that a bump is
+always tested against the other.
 
-`agents/mcp` also imports `@modelcontextprotocol/server`, but declares it as an optional
-peer, so npm does not install it. It is listed here at the exact version `agents` pins;
-without it the Worker bundle fails.
-
-Grouping the two packages is not enough on its own: Dependabot opens a group pull
-request even when a single member of the group has an update. Both packages are
-therefore in `ignore`, and move by hand together with `agents`. The `mcp-runtime` group is kept so
-that the day `agents` accepts a version range, removing the ignore is all it takes for
-the two to travel together.
+SDK v1 (`@modelcontextprotocol/sdk`) is not installed. Import the handler from
+`agents/mcp/server`: `agents/mcp` still loads v1, and the Worker bundle fails without it.
 
 ## Deployment
 

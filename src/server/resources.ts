@@ -1,4 +1,4 @@
-import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { type McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { PARTIES, PARTY_LIST, isPartyId } from "../domain/parties.js";
 import { TOPIC_LIST } from "../domain/topics.js";
 import {

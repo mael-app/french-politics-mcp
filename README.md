@@ -110,13 +110,13 @@ data/text/              texte extrait, versionné (preuve consultable)
 data/raw/               PDF sources (non versionnés, checksums.json l'est)
 ```
 
-Le Worker est **sans état** et n'embarque aucune donnée : pas de Durable Object, transport Streamable HTTP uniquement (SSE est déprécié). Une instance `McpServer` neuve est créée **à chaque requête** — le SDK l'exige depuis la version 1.26, un serveur partagé pouvant faire fuiter la réponse d'un client vers un autre.
+Le Worker est **sans état** et n'embarque aucune donnée : pas de Durable Object, transport Streamable HTTP uniquement (SSE est déprécié). Une instance `McpServer` neuve est créée **à chaque requête** — un serveur partagé pourrait faire fuiter la réponse d'un client vers un autre. Le même endpoint sert les clients MCP 2025 et les clients sans état de la révision 2026-07-28 (SDK MCP v2).
 
 ### Pourquoi D1 plutôt qu'un index embarqué
 
 La première version chargeait un index MiniSearch depuis le bundle. Ce n'était pas la taille qui posait problème (609 Ko gzippés sur les 3 Mo autorisés) mais le **CPU au démarrage à froid**, mesuré à ~8,8 ms sur un isolate neuf — dont 6,2 ms pour la seule réhydratation de l'index — face à la limite de **10 ms de CPU par requête** du plan gratuit. La première requête servie par chaque isolate passait tout près du plafond.
 
-D1 déplace ce travail vers de l'entrée-sortie, qui ne compte pas dans le budget CPU. Le bundle tombe à 386 Ko gzippés, et le coût par requête devient l'attente réseau plus quelques microsecondes de sérialisation. Le corpus peut par ailleurs grossir sans que la taille du Worker bouge.
+D1 déplace ce travail vers de l'entrée-sortie, qui ne compte pas dans le budget CPU. Le bundle tombe à 241 Ko gzippés, et le coût par requête devient l'attente réseau plus quelques microsecondes de sérialisation. Le corpus peut par ailleurs grossir sans que la taille du Worker bouge.
 
 ### Recherche
 

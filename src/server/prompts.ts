@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { PARTY_LIST } from "../domain/parties.js";
 import { TOPIC_LIST } from "../domain/topics.js";
@@ -28,9 +28,9 @@ export function registerPrompts(server: McpServer): void {
       description:
         "Produit une comparaison sourcée des positions des partis sur un thème donné, à partir " +
         "des programmes de 2022.",
-      argsSchema: {
+      argsSchema: z.object({
         topic: z.string().describe(`Thème à comparer (${TOPIC_IDS_HINT})`),
-      },
+      }),
     },
     ({ topic }) =>
       userMessage(
@@ -55,10 +55,10 @@ export function registerPrompts(server: McpServer): void {
       description:
         "Restitue la position d'un parti sur un thème, appuyée sur des citations de son " +
         "programme de 2022.",
-      argsSchema: {
+      argsSchema: z.object({
         party: z.string().describe(`Parti concerné (${PARTY_IDS_HINT})`),
         topic: z.string().describe(`Thème (${TOPIC_IDS_HINT})`),
-      },
+      }),
     },
     ({ party, topic }) =>
       userMessage(
@@ -82,10 +82,10 @@ export function registerPrompts(server: McpServer): void {
       description:
         "Vérifie si une affirmation prêtée à un parti correspond réellement à son programme " +
         "de 2022, ou si le corpus ne permet pas de l'établir.",
-      argsSchema: {
+      argsSchema: z.object({
         claim: z.string().describe("Affirmation à vérifier, telle qu'elle a été formulée"),
         party: z.string().optional().describe(`Parti auquel elle est prêtée (${PARTY_IDS_HINT})`),
-      },
+      }),
     },
     ({ claim, party }) =>
       userMessage(
